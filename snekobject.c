@@ -31,3 +31,14 @@ snek_object_t *new_snek_string(char *value) {
     obj->data.v_string = buf;
     return obj;
 }
+
+snek_object_t *new_snek_array(size_t arr_size) {
+    snek_object_t *obj = calloc(1, sizeof(*obj));
+    if (obj == NULL) return NULL;
+    snek_object_t **arr = calloc(arr_size, sizeof(snek_object_t *));
+    if (arr == NULL) return NULL;
+    obj->kind = ARRAY;
+    obj->data.v_array.elements = arr;
+    obj->data.v_array.size = arr_size;
+    return obj;
+}
