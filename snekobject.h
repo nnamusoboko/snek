@@ -12,14 +12,20 @@ typedef enum SnekObjectKind {
   INTEGER,
   FLOAT,
   STRING,
-  ARRAY
+  ARRAY,
+  VECTOR3
 } snek_object_kind_t;
+
+typedef struct SnekVector3 {
+    snek_object_t *x, *y, *z;
+} snek_vector3_t ;
 
 typedef union SnekObjectData {
   int v_int;
   float v_float;
   char *v_string;
   snek_aray_t v_array;
+  snek_vector3_t v_vector3;
 } snek_object_data_t;
 
 typedef struct SnekObject {
@@ -31,3 +37,4 @@ snek_object_t *new_snek_integer(int value);
 snek_object_t *new_snek_float(float value);
 snek_object_t *new_snek_string(char *value);
 snek_object_t *new_snek_array(size_t arr_size);
+snek_object_t *new_snek_vector3(snek_object_t *x, snek_object_t *y, snek_object_t *z);
