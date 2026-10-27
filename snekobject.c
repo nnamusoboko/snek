@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
+#include <assert.h>
 #include "snekobject.h"
 
 snek_object_t *_new_snek_object() {
@@ -145,7 +146,7 @@ void refcount_free(snek_object_t *obj) {
             break;
         }
         default:
-            printf("Object has unknown type");
+            assert(false);
     }
     free(obj);
 }
