@@ -10,16 +10,20 @@ int main() {
     set_array_value(arr_obj, 2, int_obj);
     set_array_value(arr_obj, 0, new_snek_string("Snek snek"));
 
+    snek_object_t *vec3 = new_snek_vector3(int_obj, float_obj, str_obj);
+
     printf("int: %d\n", int_obj->data.v_int);
     printf("float: %f\n", float_obj->data.v_float);
     printf("str: %s\n", str_obj->data.v_string);
     printf("arr-element at index 2: %d\n", arr_obj->data.v_array.elements[2]->data.v_int);
     printf("arr-element at index 0: %s\n", arr_obj->data.v_array.elements[0]->data.v_string);
+    printf("vec3.x.v_int: %d\n", vec3->data.v_vector3.x->data.v_int);
 
     // free(int_obj);
     free(float_obj);
     free(str_obj->data.v_string);
     free(str_obj);
+    free(vec3);
 
     for (size_t k = 0; k < arr_obj->data.v_array.size; k++) {
         if (arr_obj->data.v_array.elements[k] != NULL) {
