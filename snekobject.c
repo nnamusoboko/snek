@@ -73,7 +73,12 @@ snek_object_t *new_snek_vector3(snek_object_t *x, snek_object_t *y, snek_object_
 }
 
 bool set_array_value(snek_object_t  *snek_obj, size_t index, snek_object_t *value) {
-    if (snek_obj == NULL || value == NULL || snek_obj->kind != ARRAY) return false;
+    if (snek_obj == NULL || value == NULL) return false;
+    if (snek_obj->kind != ARRAY) {
+      printf("Operation can't be done on object");
+      return false;
+    }
+
     if (index >= snek_obj->data.v_array.size) {
         printf("Index out of range\n");
         return false;
