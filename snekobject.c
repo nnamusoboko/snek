@@ -37,7 +37,7 @@ snek_object_t *new_snek_string(char *value) {
     obj->kind = STRING;
     char *buf = calloc(strlen(value) + 1, sizeof(*buf));
     if (buf == NULL) {
-        free(obj);
+        refcount_dec(obj);
         return NULL;
     }
     strcpy(buf, value);
@@ -50,7 +50,7 @@ snek_object_t *new_snek_array(size_t arr_size) {
     if (obj == NULL) return NULL;
     snek_object_t **arr = calloc(arr_size, sizeof(snek_object_t *));
     if (arr == NULL) {
-        free(obj);
+        refcount_dec(obj);
         return NULL;
     };
     obj->kind = ARRAY;
