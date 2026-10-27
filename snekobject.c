@@ -91,6 +91,12 @@ snek_object_t *get_array_value(snek_object_t *snek_obj, size_t index) {
         printf("Operation can't be done on object\n" );
         return NULL;
     }
+
+    if (index >= snek_obj->data.v_array.size) {
+        printf("Index out of range\n");
+        return NULL;
+    }
+
     snek_object_t *stored_obj = snek_obj->data.v_array.elements[index];
     if (stored_obj == NULL) {
         printf("No object stored at slot yet\n");
