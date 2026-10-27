@@ -97,3 +97,22 @@ snek_object_t *get_array_value(snek_object_t *snek_obj, size_t index) {
     }
     return stored_obj;
 }
+
+void refcount_inc(snek_object_t *obj) {
+    if (obj == NULL) {
+        printf("Snek object is NULL\n");
+        return;
+    }
+    obj->refcount++;
+}
+
+void refcount_dec(snek_object_t *obj) {
+    if (obj == NULL) {
+        printf("Snek object is NULL\n");
+        return;
+    }
+    obj->refcount--;
+    if (obj->refcount == 0) {
+        refcount_free(obj);
+    }
+}
