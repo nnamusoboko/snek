@@ -1,5 +1,7 @@
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "snekobject.h"
 
 snek_object_t *new_snek_integer(int value) {
@@ -57,4 +59,14 @@ snek_object_t *new_snek_vector3(snek_object_t *x, snek_object_t *y, snek_object_
        .z = z
    };
    return obj;
+}
+
+bool set_array_value(snek_object_t  *snek_obj, size_t index, snek_object_t *value) {
+    if (snek_obj == NULL || value == NULL || snek_obj->kind != ARRAY) return false;
+    if (index >= snek_obj->data.v_array.size) {
+        printf("Index out of range\n");
+        return false;
+    }
+    snek_obj->data.v_array.elements[index] = value;
+    return true;
 }
