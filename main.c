@@ -13,6 +13,13 @@ int main() {
 
     snek_object_t *vec3 = new_snek_vector3(int_obj, float_obj, str_obj);
 
+    // increment reference count for stack references to objects
+    refcount_inc(int_obj);
+    refcount_inc(float_obj);
+    refcount_inc(str_obj);
+    refcount_inc(stored_obj);
+    refcount_inc(vec3);
+
     printf("int: %d\n", int_obj->data.v_int);
     printf("float: %f\n", float_obj->data.v_float);
     printf("str: %s\n", str_obj->data.v_string);
@@ -42,22 +49,11 @@ int main() {
     }
 
 
-    // free(int_obj);
-    free(float_obj);
-    free(str_obj->data.v_string);
-    free(str_obj);
-    free(vec3);
-
-    for (size_t k = 0; k < arr_obj->data.v_array.size; k++) {
-        if (arr_obj->data.v_array.elements[k] != NULL) {
-            if (arr_obj->data.v_array.elements[k]->kind == STRING) {
-                free(arr_obj->data.v_array.elements[k]->data.v_string);
-            }
-            free(arr_obj->data.v_array.elements[k]);
-        }
-    }
-    free(arr_obj->data.v_array.elements);
-    free(arr_obj);
+    refcount_dec(int_obj);
+    refcount_dec(float_obj);
+    refcount_dec(str_obj);
+    refcount_dec(vec3);
+    refcount_dec(arr_obj);
 
     return 0;
 }
