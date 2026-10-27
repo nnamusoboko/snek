@@ -60,9 +60,10 @@ void log_object_content(snek_object_t *obj) {
             break;
         }
         case VECTOR3: {
-            log_object_content(obj->data.v_vector3.x);
-            log_object_content(obj->data.v_vector3.y);
-            log_object_content(obj->data.v_vector3.y);
+            snek_vector3_t vec3 = obj->data.v_vector3;
+            log_object_content(vec3.x);
+            log_object_content(vec3.y);
+            log_object_content(vec3.y);
             break;
         }
         default:
