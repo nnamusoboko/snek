@@ -80,3 +80,20 @@ bool set_array_value(snek_object_t  *snek_obj, size_t index, snek_object_t *valu
     snek_obj->data.v_array.elements[index] = value;
     return true;
 }
+
+snek_object_t *get_array_value(snek_object_t *snek_obj, size_t index) {
+    if (snek_obj == NULL) {
+        printf("NULL snek object\n");
+        return NULL;
+    }
+    if (snek_obj->kind != ARRAY) {
+        printf("Operation can't be done on object\n" );
+        return NULL;
+    }
+    snek_object_t *stored_obj = snek_obj->data.v_array.elements[index];
+    if (stored_obj == NULL) {
+        printf("No object stored at slot yet\n");
+        return NULL;
+    }
+    return stored_obj;
+}

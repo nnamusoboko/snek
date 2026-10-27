@@ -41,3 +41,4 @@ snek_object_t *new_snek_string(char *value);
 snek_object_t *new_snek_array(size_t arr_size);
 snek_object_t *new_snek_vector3(snek_object_t *x, snek_object_t *y, snek_object_t *z);
 bool set_array_value(snek_object_t  *snek_obj, size_t index, snek_object_t *value);
+snek_object_t *get_array_value(snek_object_t *snek_obj, size_t index);
