@@ -116,3 +116,36 @@ void refcount_dec(snek_object_t *obj) {
         refcount_free(obj);
     }
 }
+
+void refcount_free(snek_object_t *obj) {
+    if (obj == NULL) {
+        return;
+    }
+    switch (obj->kind) {
+        case INTEGER:
+        case FLOAT:
+            break;
+        case STRING:
+            free(obj->data.v_string);
+            break;
+        case ARRAY: {
+            size_t size = obj->data.v_array.size;
+            snek_object_t **arr = obj->data.v_array.elements;
+            for (size_t k = 0; k < size; k++) {
+                refcount_dec(arr[k]);
+            }
+            free(arr);
+            break;
+        }
+        case VECTOR3: {
+            snek_vector3_t vec = obj->data.v_vector3;
+            refcount_dec(vec.x);
+            refcount_dec(vec.y);
+            refcount_dec(vec.z);
+            break;
+        }
+        default:
+            printf("Object has unknown type");
+    }
+    free(obj);
+}
