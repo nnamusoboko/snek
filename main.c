@@ -41,6 +41,8 @@ int main() {
 }
 
 void log_object_content(snek_object_t *obj) {
+    if (obj == NULL) return;
+
     switch (obj->kind) {
         case INTEGER:
             printf("int: %d\n", obj->data.v_int);
