@@ -1,3 +1,6 @@
+#ifndef SNEKOBJECT_H
+#define SNEKOBJECT_H
+
 #include <stddef.h>
 #include <stdlib.h>
 #include <stdbool.h>
@@ -45,3 +48,6 @@ snek_object_t *get_array_value(snek_object_t *snek_obj, size_t index);
 void refcount_inc(snek_object_t *obj);
 void refcount_dec(snek_object_t *obj);
 void refcount_free(snek_object_t *obj);
+void log_object_data(snek_object_t *obj);
+
+#endif

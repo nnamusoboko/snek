@@ -1,9 +1,5 @@
-#include <stdio.h>
-#include <stdbool.h>
-#include <assert.h>
 #include "snekobject.h"
 
-void log_object_content(snek_object_t *obj);
 
 int main() {
     snek_object_t *int_obj = new_snek_integer(3);
@@ -21,12 +17,12 @@ int main() {
 
     snek_object_t *vec3 = new_snek_vector3(int_obj, float_obj, str_obj);
 
-    log_object_content(int_obj);
-    log_object_content(float_obj);
-    log_object_content(str_obj);
-    log_object_content(arr_obj);
-    log_object_content(stored_obj);
-    log_object_content(vec3);
+    log_object_data(int_obj);
+    log_object_data(float_obj);
+    log_object_data(str_obj);
+    log_object_data(arr_obj);
+    log_object_data(stored_obj);
+    log_object_data(vec3);
 
     refcount_dec(int_obj);
     refcount_dec(float_obj);
@@ -37,41 +33,4 @@ int main() {
     refcount_dec(arr2);
 
     return 0;
-}
-
-void log_object_content(snek_object_t *obj) {
-    if (obj == NULL) return;
-
-    switch (obj->kind) {
-        case INTEGER:
-            printf("int: %d\n", obj->data.v_int);
-            break;
-        case FLOAT:
-            printf("float: %f\n", obj->data.v_float);
-            break;
-        case STRING:
-            printf("string: %s\n", obj->data.v_string);
-            break;
-        case ARRAY: {
-            printf("---ARRAY-VALUES---\n");
-            size_t size = obj->data.v_array.size;
-            snek_object_t **elements = obj->data.v_array.elements;
-            for(size_t k = 0; k < size; k++) {
-                log_object_content(elements[k]);
-            }
-            printf("-------------\n");
-            break;
-        }
-        case VECTOR3: {
-            printf("---VECTOR-VALUES---\n");
-            snek_vector3_t vec3 = obj->data.v_vector3;
-            log_object_content(vec3.x);
-            log_object_content(vec3.y);
-            log_object_content(vec3.z);
-            printf("------------\n");
-            break;
-        }
-        default:
-            assert(false);
-    }
 }

@@ -170,3 +170,40 @@ void refcount_free(snek_object_t *obj) {
     }
     free(obj);
 }
+
+void log_object_data(snek_object_t *obj) {
+    if (obj == NULL) return;
+
+    switch (obj->kind) {
+        case INTEGER:
+            printf("int: %d\n", obj->data.v_int);
+            break;
+        case FLOAT:
+            printf("float: %f\n", obj->data.v_float);
+            break;
+        case STRING:
+            printf("string: %s\n", obj->data.v_string);
+            break;
+        case ARRAY: {
+            printf("---ARRAY-VALUES---\n");
+            size_t size = obj->data.v_array.size;
+            snek_object_t **elements = obj->data.v_array.elements;
+            for(size_t k = 0; k < size; k++) {
+                log_object_data(elements[k]);
+            }
+            printf("-------------\n");
+            break;
+        }
+        case VECTOR3: {
+            printf("---VECTOR-VALUES---\n");
+            snek_vector3_t vec3 = obj->data.v_vector3;
+            log_object_data(vec3.x);
+            log_object_data(vec3.y);
+            log_object_data(vec3.z);
+            printf("------------\n");
+            break;
+        }
+        default:
+            assert(false);
+    }
+}
