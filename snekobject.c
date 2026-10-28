@@ -88,7 +88,11 @@ bool set_array_value(snek_object_t  *snek_obj, size_t index, snek_object_t *valu
         return false;
     }
     refcount_inc(value);
-    snek_obj->data.v_array.elements[index] = value;
+    snek_object_t **arr = snek_obj->data.v_array.elements;
+    if (arr[index] != NULL) {
+        refcount_dec(arr[index]);
+    }
+    arr[index] = value;
     return true;
 }
 
