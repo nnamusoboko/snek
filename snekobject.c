@@ -69,6 +69,10 @@ snek_object_t *new_snek_vector3(snek_object_t *x, snek_object_t *y, snek_object_
        .y = y,
        .z = z
    };
+   refcount_inc(x);
+   refcount_inc(y);
+   refcount_inc(z);
+
    return obj;
 }
 
@@ -83,6 +87,7 @@ bool set_array_value(snek_object_t  *snek_obj, size_t index, snek_object_t *valu
         printf("Index out of range\n");
         return false;
     }
+    refcount_inc(value);
     snek_obj->data.v_array.elements[index] = value;
     return true;
 }
