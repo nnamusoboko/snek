@@ -17,13 +17,6 @@ int main() {
 
     snek_object_t *vec3 = new_snek_vector3(int_obj, float_obj, str_obj);
 
-    // increment reference count for stack references to objects
-    refcount_inc(int_obj);
-    refcount_inc(float_obj);
-    refcount_inc(str_obj);
-    refcount_inc(stored_obj);
-    refcount_inc(vec3);
-
     log_object_content(int_obj);
     log_object_content(float_obj);
     log_object_content(str_obj);
@@ -36,6 +29,7 @@ int main() {
     refcount_dec(str_obj);
     refcount_dec(vec3);
     refcount_dec(arr_obj);
+    refcount_dec(stored_obj);
 
     return 0;
 }
