@@ -213,9 +213,10 @@ snek_object_t *snek_add(snek_object_t *snek_obj1, snek_object_t *snek_obj2) {
         printf("Problem with snek objects passed\n");
         return NULL;
     }
-
+    
+    int obj2_kind = snek_obj2->kind;
+    
     switch (snek_obj1->kind) {
-        snek_object_kind_t obj2_kind = snek_obj2->kind;
         case INTEGER:{
             if (obj2_kind == INTEGER) {
                 int sum = snek_obj1->data.v_int + snek_obj2->data.v_int;
