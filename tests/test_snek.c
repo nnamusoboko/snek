@@ -164,6 +164,7 @@ static MunitResult test_snek_add(const MunitParameter params[], void *data) {
     refcount_dec(str_obj);
     refcount_dec(new_int);
     refcount_dec(new_float);
+    refcount_dec(new_str);
     refcount_dec(float_int_plus_float);
     refcount_dec(float_float_plus_int);
     refcount_dec(vec_obj);
