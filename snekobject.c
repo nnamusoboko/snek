@@ -226,8 +226,7 @@ snek_object_t *snek_add(snek_object_t *snek_obj1, snek_object_t *snek_obj2) {
                float sum = (float)snek_obj1->data.v_int + snek_obj2->data.v_float;
                return new_snek_float(sum);
             }
-
-            printf("Incompatible objects");
+            printf("Incompatible objects types\n");
             return NULL;
         }
         case FLOAT: {
@@ -237,15 +236,32 @@ snek_object_t *snek_add(snek_object_t *snek_obj1, snek_object_t *snek_obj2) {
             } else if (obj2_kind == INTEGER) {
                float sum = snek_obj1->data.v_float + (float)snek_obj2->data.v_float;
                return new_snek_float(sum);
-            } else {
-               printf("Incompatible objects");
-               return NULL;
             }
+            printf("Incompatible object types\n");
+            return NULL;
         }
-        case STRING:
+        case STRING: {
+            if (obj2_kind == STRING) {
+                size_t target_strlen = strlen(snek_obj2->data.v_string) + strlen(snek_obj2->data.v_string) + 1;
+                char *buf = calloc(target_strlen, sizeof(*buf));
+                if (buf == NULL) {
+                    printf("[snek_add]: Allocation for new target string on heap failed\n");
+                    return NULL;
+                }
+                strcpy(buf, snek_obj1->data.v_string);
+                strcpy(buf, snek_obj2->data.v_string);
+                snek_object_t *new_str = new_snek_string(buf);
+                free(buf);
+                return new_str;
+            }
+            printf("Incompatible object types\n");
+            return NULL;
+        }
         case ARRAY:
         case VECTOR3:
             printf("Addition is not supported on objects for now\n");
             return NULL;
+        default:
+            assert(false);
     }
 }
