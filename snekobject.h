@@ -50,5 +50,6 @@ void refcount_inc(snek_object_t *obj);
 void refcount_dec(snek_object_t *obj);
 void refcount_free(snek_object_t *obj);
 void log_object_data(snek_object_t *obj);
+snek_object_t *snek_add(snek_object_t *snek_obj1, snek_object_t *snek_obj2);
 
 #endif

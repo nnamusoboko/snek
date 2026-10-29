@@ -207,3 +207,44 @@ void log_object_data(snek_object_t *obj) {
             assert(false);
     }
 }
+
+snek_object_t *snek_add(snek_object_t *snek_obj1, snek_object_t *snek_obj2) {
+    if (snek_obj1 == NULL || snek_obj2 == NULL) {
+        printf("Problem with snek objects passed\n");
+        return NULL;
+    }
+
+    switch (snek_obj1->kind) {
+        snek_object_kind_t obj2_kind = snek_obj2->kind;
+        case INTEGER:{
+            if (obj2_kind == INTEGER) {
+                int sum = snek_obj1->data.v_int + snek_obj2->data.v_int;
+                return new_snek_integer(sum);
+            }
+            if (obj2_kind == FLOAT) {
+               float sum = (float)snek_obj1->data.v_int + snek_obj2->data.v_float;
+               return new_snek_float(sum);
+            }
+
+            printf("Incompatible objects");
+            return NULL;
+        }
+        case FLOAT: {
+            if (obj2_kind == FLOAT) {
+                float sum = snek_obj1->data.v_float + snek_obj2->data.v_float;
+                return new_snek_float(sum);
+            } else if (obj2_kind == INTEGER) {
+               float sum = snek_obj1->data.v_float + (float)snek_obj2->data.v_float;
+               return new_snek_float(sum);
+            } else {
+               printf("Incompatible objects");
+               return NULL;
+            }
+        }
+        case STRING:
+        case ARRAY:
+        case VECTOR3:
+            printf("Addition is not supported on objects for now\n");
+            return NULL;
+    }
+}
