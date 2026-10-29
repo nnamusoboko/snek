@@ -257,9 +257,28 @@ snek_object_t *snek_add(snek_object_t *snek_obj1, snek_object_t *snek_obj2) {
             return NULL;
         }
         case ARRAY:
-        case VECTOR3:
-            printf("Addition is not supported on objects for now\n");
+            printf("To be implemented\n");
             return NULL;
+        case VECTOR3: {
+            if (obj2_kind != VECTOR3) {
+                printf("Incompatible object types\n");
+                return NULL;
+            }
+
+            snek_vector3_t vec_a = snek_obj1->data.v_vector3;
+            snek_vector3_t vec_b = snek_obj2->data.v_vector3;
+
+            snek_object_t *x = snek_add(vec_a.x, vec_b.x);
+            snek_object_t *y = snek_add(vec_a.y, vec_b.y);
+            snek_object_t *z = snek_add(vec_a.z, vec_b.z);
+
+            snek_object_t *new_vec3 = new_snek_vector3(x, y, z);
+            refcount_dec(x);
+            refcount_dec(y);
+            refcount_dec(z);
+
+            return new_vec3;
+        }
         default:
             assert(false);
     }
