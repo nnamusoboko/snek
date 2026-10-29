@@ -128,19 +128,25 @@ static MunitResult test_snek_add(const MunitParameter params[], void *data) {
     snek_object_t *float_int_plus_float = snek_add(int_obj, float_obj);
     snek_object_t *float_float_plus_int = snek_add(float_obj, int_obj);
 
+    // add 2 vectors
+    snek_object_t *vec_a = new_snek_vector3(int_obj, int_obj, int_obj);
+    snek_object_t *vec_b = new_snek_vector3(float_obj, float_obj, float_obj);
+
+    snek_object_t *new_vec3 = snek_add(vec_a, vec_b);
+
     // incompatible types
     snek_object_t *incompatible_result1 = snek_add(int_obj, str_obj);
     snek_object_t *incompatible_result2 = snek_add(str_obj, arr_obj);
 
     // unsupported types for now
     snek_object_t *new_arr = snek_add(arr_obj, arr_obj);
-    snek_object_t *new_vec3 = snek_add(vec_obj, vec_obj);
 
     munit_assert_ptr_not_null(new_int);
     munit_assert_ptr_not_null(new_float);
     munit_assert_ptr_not_null(new_str);
     munit_assert_ptr_not_null(float_float_plus_int);
     munit_assert_ptr_not_null(float_int_plus_float);
+    munit_assert_ptr_not_null(new_vec3);
 
     munit_assert_int(new_int->kind, ==, INTEGER);
     munit_assert_int(new_float->kind, ==, FLOAT);
@@ -148,19 +154,29 @@ static MunitResult test_snek_add(const MunitParameter params[], void *data) {
     munit_assert_int(float_float_plus_int->kind, ==, FLOAT);
     munit_assert_int(float_int_plus_float->kind, ==, FLOAT);
 
+    snek_vector3_t temp_vec3 = new_vec3->data.v_vector3;
+    munit_assert_int(temp_vec3.x->kind, ==, FLOAT);
+    munit_assert_int(temp_vec3.y->kind, ==, FLOAT);
+    munit_assert_int(temp_vec3.z->kind, ==, FLOAT);
+
     munit_assert_int(new_int->refcount, ==, 1);
     munit_assert_int(new_float->refcount, ==, 1);
     munit_assert_int(new_str->refcount, ==, 1);
     munit_assert_int(float_float_plus_int->refcount, ==, 1);
     munit_assert_int(float_int_plus_float->refcount, ==, 1);
 
+    munit_assert_int(temp_vec3.x->refcount, ==, 1);
+    munit_assert_int(temp_vec3.y->refcount, ==, 1);
+    munit_assert_int(temp_vec3.z->refcount, ==, 1);
+    // actual results can be asserted if the evaluation gives correct value
+
     munit_assert_null(incompatible_result1);
     munit_assert_null(incompatible_result2);
     munit_assert_null(new_arr);
-    munit_assert_null(new_vec3);
 
     refcount_dec(int_obj);
     refcount_dec(float_obj);
+
     refcount_dec(str_obj);
     refcount_dec(new_int);
     refcount_dec(new_float);
@@ -170,7 +186,11 @@ static MunitResult test_snek_add(const MunitParameter params[], void *data) {
     refcount_dec(vec_obj);
     refcount_dec(arr_obj);
     refcount_dec(new_arr);
+
+    refcount_dec(vec_a);
+    refcount_dec(vec_b);
     refcount_dec(new_vec3);
+
     refcount_dec(incompatible_result1);
     refcount_dec(incompatible_result2);
 
