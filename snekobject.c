@@ -5,7 +5,7 @@
 #include <assert.h>
 #include "snekobject.h"
 
-snek_object_t *_new_snek_object() {
+snek_object_t *new_snek_object() {
     snek_object_t *snek_obj = calloc(1, sizeof(*snek_obj));
     if (snek_obj == NULL) {
         printf("snek object creation failed\n");
@@ -16,7 +16,7 @@ snek_object_t *_new_snek_object() {
 }
 
 snek_object_t *new_snek_integer(int value) {
-    snek_object_t *obj = _new_snek_object();
+    snek_object_t *obj = new_snek_object();
     if (obj == NULL) return NULL;
     obj->kind = INTEGER;
     obj->data.v_int = value;
@@ -24,7 +24,7 @@ snek_object_t *new_snek_integer(int value) {
 }
 
 snek_object_t *new_snek_float(float value) {
-    snek_object_t *obj = _new_snek_object();
+    snek_object_t *obj = new_snek_object();
     if (obj == NULL) return NULL;
     obj->kind = FLOAT;
     obj->data.v_float = value;
@@ -32,7 +32,7 @@ snek_object_t *new_snek_float(float value) {
 }
 
 snek_object_t *new_snek_string(char *value) {
-    snek_object_t *obj = _new_snek_object();
+    snek_object_t *obj = new_snek_object();
     if (obj == NULL) return NULL;
     obj->kind = STRING;
     char *buf = calloc(strlen(value) + 1, sizeof(*buf));
@@ -46,7 +46,7 @@ snek_object_t *new_snek_string(char *value) {
 }
 
 snek_object_t *new_snek_array(size_t arr_size) {
-    snek_object_t *obj = _new_snek_object();
+    snek_object_t *obj = new_snek_object();
     if (obj == NULL) return NULL;
     snek_object_t **arr = calloc(arr_size, sizeof(snek_object_t *));
     if (arr == NULL) {
@@ -61,7 +61,7 @@ snek_object_t *new_snek_array(size_t arr_size) {
 
 snek_object_t *new_snek_vector3(snek_object_t *x, snek_object_t *y, snek_object_t *z) {
     if (x == NULL || y == NULL || z == NULL) return NULL;
-    snek_object_t *obj = _new_snek_object();
+    snek_object_t *obj = new_snek_object();
    if (obj == NULL) return NULL;
    obj->kind = VECTOR3;
    obj->data.v_vector3 = (snek_vector3_t){
