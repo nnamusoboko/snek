@@ -129,7 +129,6 @@ void refcount_inc(snek_object_t *obj) {
 
 void refcount_dec(snek_object_t *obj) {
     if (obj == NULL) {
-        printf("Snek object is NULL\n");
         return;
     }
     obj->refcount--;
@@ -213,9 +212,9 @@ snek_object_t *snek_add(snek_object_t *snek_obj1, snek_object_t *snek_obj2) {
         printf("Problem with snek objects passed\n");
         return NULL;
     }
-    
+
     int obj2_kind = snek_obj2->kind;
-    
+
     switch (snek_obj1->kind) {
         case INTEGER:{
             if (obj2_kind == INTEGER) {
