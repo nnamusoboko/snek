@@ -61,3 +61,21 @@ void stack_free(stack_t *stack) {
     }
     free(stack);
 }
+
+void stack_remove_nulls(stack_t *stack) {
+    if (stack == NULL) return;
+    if (stack->count == 0) return;
+
+    size_t new_count = 0;
+    for (size_t k = 0; k < stack->count; k++) {
+        if (stack->data[k] != NULL) {
+            stack->data[new_count++] = stack->data[k];
+        }
+    }
+    stack->count = new_count;
+
+    // nullify objects from newcount to capacity
+    for (size_t p = new_count; p < stack->capacity; p++) {
+        stack->data[p] = NULL;
+    }
+}
