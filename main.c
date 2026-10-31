@@ -1,4 +1,4 @@
-#include "snekobject.h"
+#include "refcount.h"
 
 
 int main() {

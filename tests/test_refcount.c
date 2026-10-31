@@ -1,5 +1,5 @@
 #include "munit.h"
-#include "../snekobject.h"
+#include "../refcount.h"
 
 static MunitResult test_snek_object_creation(const MunitParameter params[], void *data) {
     (void)params;

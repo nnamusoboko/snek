@@ -3,7 +3,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <assert.h>
-#include "snekobject.h"
+#include "refcount.h"
 
 snek_object_t *new_snek_object() {
     snek_object_t *snek_obj = calloc(1, sizeof(*snek_obj));
