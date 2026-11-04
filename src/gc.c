@@ -112,6 +112,10 @@ void sweep(vm_t *vm) {
 }
 
 void free_snek_object(snek_object_t *obj) {
+    if (obj == NULL) {
+        return;
+    }
+
     switch (obj->kind) {
      case INTEGER:
      case FLOAT:
