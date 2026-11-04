@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <assert.h>
 #include "../include/gc.h"
+#include "../include/stack.h"
 #include "../include/constants.h"
 
 
@@ -31,16 +32,10 @@ frame_t *new_frame(vm_t *vm) {
         return NULL;
     }
     frame->references = stack_new(MAX_FRAME_OBJECTS);
-    frame_push(vm, frame);
+    vm_frame_push(vm, frame);
     return frame;
 }
 
-void frame_push(vm_t *vm, frame_t *frame) {
-    if (vm == NULL || frame == NULL) {
-        return;
-    }
-    stack_push(vm->frames, frame);
-}
 
 frame_t *frame_pop(vm_t *vm) {
     if (vm->frames->count == 0) {
