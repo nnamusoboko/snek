@@ -23,9 +23,7 @@ static MunitResult test_snek_object_creation(const MunitParameter params[], void
 
     snek_object_t *obj = new_snek_object(vm);
     munit_assert_ptr_not_null(obj);
-    munit_assert_true(obj->is_marked);
-
-    test_teardown(test_setup(NULL, NULL));
+    munit_assert_false(obj->is_marked);
 
     return MUNIT_OK;
 }
