@@ -1,3 +1,4 @@
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <assert.h>
@@ -66,9 +67,11 @@ void mark(vm_t *vm) {
 }
 
 void trace_mark(snek_object_t *obj) {
-    if (obj == NULL) {
+    if (obj == NULL || obj->is_marked) {
         return;
     }
+    obj->is_marked = true;
+
     switch (obj->kind) {
         case INTEGER:
         case FLOAT:
@@ -80,12 +83,14 @@ void trace_mark(snek_object_t *obj) {
             }
             break;
         }
-        case VECTOR3:
+        case VECTOR3: {
+            trace_mark(obj->data.v_vector3.x);
+            trace_mark(obj->data.v_vector3.y);
+            trace_mark(obj->data.v_vector3.z);
+            break;
+        }
         default:
             assert(false);
-    }
-    if (!obj->is_marked) {
-        obj->is_marked = true;
     }
 }
 
