@@ -9,6 +9,16 @@ vm_t *vm_new(void) {
         fprintf(stderr, "Error allocating vm memory on heap\n");
         exit(1);
     }
+    vm->frames = stack_new(MAX_FRAMES);
+    vm->objects = stack_new(MAX_OBJECTS);
+    if (vm->frames == NULL) {
+        fprintf(stderr, "Error[vm_new]: stack frame creation failed\n");
+        exit(1);
+    }
+    if (vm->objects == NULL) {
+        fprintf(stderr, "Error[vm_new]: object frame creation failed\n");
+        exit(1);
+    }
     return vm;
 }
 
