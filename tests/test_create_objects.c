@@ -109,7 +109,7 @@ static MunitResult test_vector3_obj_creation(const MunitParameter params[], void
 
 
 
-static MunitTest tests[] = {
+static MunitTest create_object_tests[] = {
     {"/snek_object_creation",    test_snek_object_creation,    test_setup, test_teardown, MUNIT_TEST_OPTION_NONE, NULL},
     {"/integer_object_creation", test_integer_obj_creation, test_setup, test_teardown, MUNIT_TEST_OPTION_NONE, NULL},
     {"/float_object_creation",   test_float_obj_creation,   test_setup, test_teardown, MUNIT_TEST_OPTION_NONE, NULL},
@@ -119,14 +119,10 @@ static MunitTest tests[] = {
     {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL}
 };
 
-static const MunitSuite suite = {
-    "/snek_objects_creation",
-    tests,
+const MunitSuite create_objects_suite = {
+    "/objects_creation",
+    create_object_tests,
     NULL,
     1,
     MUNIT_SUITE_OPTION_NONE
 };
-
-int main(int argc, char* argv[]) {
-    return munit_suite_main(&suite, NULL, argc, argv);
-}

@@ -24,7 +24,6 @@ static MunitResult test_snek_add(const MunitParameter params[], void *data) {
     snek_object_t *int_obj = new_snek_integer(vm, 9);
     snek_object_t *float_obj = new_snek_float(vm, 5.2f);
     snek_object_t *str_obj = new_snek_string(vm, "hello snek");
-    snek_object_t *vec_obj = new_snek_vector3(vm, int_obj, float_obj, str_obj);
 
     snek_object_t *arr_obj = new_snek_array(vm, 2);
     set_array_value(arr_obj, 0, int_obj);
@@ -78,19 +77,15 @@ static MunitResult test_snek_add(const MunitParameter params[], void *data) {
     return MUNIT_OK;
 }
 
-static MunitTest tests[] = {
+static MunitTest compute_objects_tests[] = {
     {"/add_snek_objects", test_snek_add, test_setup, test_teardown, MUNIT_TEST_OPTION_NONE, NULL},
     {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL}
 };
 
-static const MunitSuite suite = {
-    "/snek-objects_addition",
-    tests,
+const MunitSuite compute_suite = {
+    "/compute",
+    compute_objects_tests,
     NULL,
     1,
     MUNIT_SUITE_OPTION_NONE
 };
-
-int main(int argc, char* argv[]) {
-    return munit_suite_main(&suite, NULL, argc, argv);
-}
