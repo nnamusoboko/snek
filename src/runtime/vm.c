@@ -21,6 +21,12 @@ void vm_free(vm_t *vm) {
         vm_frame_free(vm->frames->data[k]);
     }
     stack_free(vm->frames);
+
+    for (size_t k = 0; k < vm->objects->count; k++) {
+        free_snek_object(vm->objects->data[k]);
+    }
+    stack_free(vm->objects);
+    free(vm);
 }
 
 void vm_track_object(vm_t *vm, snek_object_t *obj) {
