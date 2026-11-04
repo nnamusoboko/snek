@@ -40,6 +40,7 @@ typedef struct SnekObject {
     bool is_marked;
 } snek_object_t;
 
+snek_object_t *new_snek_object(vm_t *vm);
 snek_object_t *new_snek_integer(vm_t *vm, int value);
 snek_object_t *new_snek_float(vm_t *vm, float value);
 snek_object_t *new_snek_string(vm_t *vm, char *value);
