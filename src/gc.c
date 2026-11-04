@@ -2,8 +2,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <assert.h>
-#include "../../include/gc.h"
-#include "../../include/constants.h"
+#include "../include/gc.h"
+#include "../include/constants.h"
 
 
 vm_t *new_fos(void) {
@@ -47,10 +47,6 @@ frame_t *frame_pop(vm_t *vm) {
         return NULL;
     }
     return stack_pop(vm->frames);
-}
-
-void frame_reference_object(frame_t *frame, snek_object_t *obj) {
-  stack_push(frame->references, obj);
 }
 
 void mark(vm_t *vm) {
