@@ -4,45 +4,7 @@
 #include <assert.h>
 #include "../include/gc.h"
 #include "../include/stack.h"
-#include "../include/constants.h"
 
-
-vm_t *new_fos(void) {
-    vm_t *fos = calloc(1, sizeof(*fos));
-    if (fos == NULL) {
-        return NULL;
-    }
-    fos->frames = stack_new(MAX_FRAMES);
-    fos->objects = stack_new(MAX_OBJECTS);
-    if (fos->frames == NULL || fos->objects == NULL) {
-        free(fos);
-        exit(1);
-    }
-
-    return fos;
-}
-
-frame_t *new_frame(vm_t *vm) {
-    if (vm == NULL) {
-        return NULL;
-    }
-    frame_t *frame = calloc(1, sizeof(*frame));
-    if (frame == NULL) {
-        printf("frame memory allocation has failed\n");
-        return NULL;
-    }
-    frame->references = stack_new(MAX_FRAME_OBJECTS);
-    vm_frame_push(vm, frame);
-    return frame;
-}
-
-
-frame_t *frame_pop(vm_t *vm) {
-    if (vm->frames->count == 0) {
-        return NULL;
-    }
-    return stack_pop(vm->frames);
-}
 
 void mark(vm_t *vm) {
     if (vm == NULL) {
