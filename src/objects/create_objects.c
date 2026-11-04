@@ -14,7 +14,7 @@ snek_object_t *new_snek_object(vm_t *vm) {
         printf("snek object creation failed\n");
         return NULL;
     }
-    snek_obj->is_marked = true;
+    snek_obj->is_marked = false;
     vm_track_object(vm, snek_obj);
     return snek_obj;
 }
