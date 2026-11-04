@@ -24,7 +24,6 @@ snek_object_t *new_snek_integer(vm_t *vm, int value) {
     if (obj == NULL) return NULL;
     obj->kind = INTEGER;
     obj->data.v_int = value;
-    vm_track_object(vm, obj);
     return obj;
 }
 
@@ -33,7 +32,6 @@ snek_object_t *new_snek_float(vm_t *vm, float value) {
     if (obj == NULL) return NULL;
     obj->kind = FLOAT;
     obj->data.v_float = value;
-    vm_track_object(vm, obj);
     return obj;
 }
 
@@ -48,7 +46,6 @@ snek_object_t *new_snek_string(vm_t *vm, char *value) {
     }
     strcpy(buf, value);
     obj->data.v_string = buf;
-    vm_track_object(vm, obj);
 
     return obj;
 }
@@ -64,7 +61,6 @@ snek_object_t *new_snek_array(vm_t *vm, size_t arr_size) {
     obj->kind = ARRAY;
     obj->data.v_array.elements = arr;
     obj->data.v_array.size = arr_size;
-    vm_track_object(vm, obj);
     return obj;
 }
 
@@ -78,7 +74,6 @@ snek_object_t *new_snek_vector3(vm_t *vm, snek_object_t *x, snek_object_t *y, sn
        .y = y,
        .z = z
    };
-   vm_track_object(vm, obj);
    return obj;
 }
 
