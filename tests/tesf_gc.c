@@ -151,8 +151,8 @@ static MunitResult test_sweep(const MunitParameter params[], void *data) {
 
     sweep(vm);
 
-    munit_assert_ptr_null(int_);
-    munit_assert_ptr_null(float_);
+    // local ptrs are dangling, cleaned on exit automatically, ptrs in vm->objects->count goes to 0
+    munit_assert_int(vm->objects->count, ==, 0);
 
     return MUNIT_OK;
 }
