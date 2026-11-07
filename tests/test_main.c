@@ -2,11 +2,13 @@
 
 extern const MunitSuite create_objects_suite;
 extern const MunitSuite compute_suite;
+extern const MunitSuite gc_suite;
 
 int main(int argc, char *argv[]) {
     MunitSuite child_suites[] = {
         create_objects_suite,
         compute_suite,
+        gc_suite,
         { NULL, NULL, NULL, 0, MUNIT_SUITE_OPTION_NONE }
     };
 
