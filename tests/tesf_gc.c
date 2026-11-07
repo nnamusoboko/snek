@@ -151,7 +151,7 @@ static MunitResult test_sweep(const MunitParameter params[], void *data) {
 
     sweep(vm);
 
-    // local ptrs are dangling, cleaned on exit automatically, ptrs in vm->objects->count goes to 0
+    // local ptrs are dangling, go out of scope  on function exit, sweep helper compacts them to 0
     munit_assert_int(vm->objects->count, ==, 0);
 
     return MUNIT_OK;
@@ -192,12 +192,14 @@ static MunitResult test_garbage_collect(const MunitParameter params[], void *dat
     munit_assert_true(arr1->is_marked);
     munit_assert_true(arr2->is_marked);
 
-    // not marked [not on any frame]
+    // not marked [not on any frame but tracked in vm->objects]
     munit_assert_false(string_->is_marked);
+
+    munit_assert_int(vm->objects->count, ==, 5);
 
     sweep(vm);
 
-    // they get freed on next sweep[status: true->false]
+    // These four were marked, so sweep kept them and cleared is_marked for the next cycle.
     munit_assert_ptr_not_null(int_);
     munit_assert_ptr_not_null(float_);
     munit_assert_ptr_not_null(arr1);
@@ -208,8 +210,8 @@ static MunitResult test_garbage_collect(const MunitParameter params[], void *dat
     munit_assert_false(arr1->is_marked);
     munit_assert_false(arr2->is_marked);
 
-    // not on any track[so no frame refs and gets garbage collected]
-    munit_assert_ptr_not_null(string_);
+    // string_ is unmarked in vm->objects, marking doesnt change count
+    munit_assert_int(vm->objects->count, ==, 4);
 
     return MUNIT_OK;
 }
