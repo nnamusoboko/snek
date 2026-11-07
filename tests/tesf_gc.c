@@ -28,6 +28,10 @@ static MunitResult test_trace_mark_scalars_snek_objects(const MunitParameter par
     munit_assert_not_null(int_obj);
     munit_assert_not_null(str_obj);
 
+    frame_reference_object(vm->frames->data[0], float_obj);
+    frame_reference_object(vm->frames->data[0], int_obj);
+    frame_reference_object(vm->frames->data[0], str_obj);
+
     mark(vm);
 
     munit_assert_true(float_obj->is_marked);
@@ -49,6 +53,9 @@ static MunitResult test_trace_mark_array(const MunitParameter params[], void *da
 
     munit_assert_ptr_not_null(arr_obj1);
     munit_assert_not_null(arr_obj2);
+
+    frame_reference_object(vm->frames->data[0], arr_obj1);
+    frame_reference_object(vm->frames->data[0], arr_obj2);
 
     mark(vm);
 
@@ -80,9 +87,16 @@ static MunitResult test_trace_mark_vector3(const MunitParameter params[], void *
     munit_assert_ptr_null(arr);
     munit_assert_ptr_not_null(vec3_c);
 
+    frame_reference_object(vm->frames->data[0], x);
+    frame_reference_object(vm->frames->data[0], vec3_a);
+    frame_reference_object(vm->frames->data[0], vec3_b);
+    frame_reference_object(vm->frames->data[0], vec3_c);
+
     mark(vm);
 
     munit_assert_true(x->is_marked);
+
+    // marked indirectly through vec3_c
     munit_assert_true(arr->is_marked);
 
     munit_assert_true(vec3_a->is_marked);
@@ -122,11 +136,17 @@ static MunitResult test_sweep(const MunitParameter params[], void *data) {
 
     snek_object_t *int_ = new_snek_integer(vm, 90);
     snek_object_t *float_ = new_snek_float(vm, 78.3f);
+    frame_reference_object(vm->frames->data[0], int_);
+
+    munit_assert_ptr_not_null(int_);
+    munit_assert_ptr_not_null(float_);
 
     sweep(vm);
 
-    munit_assert_ptr_null(int_);
+    munit_assert_ptr_not_null(int_);
+
     munit_assert_ptr_null(float_);
+    munit_assert_ptr_null(vm->objects);
     munit_assert_ptr_null(vm->objects);
 
     return MUNIT_OK;
@@ -147,19 +167,20 @@ static MunitResult test_garbage_collect(const MunitParameter params[], void *dat
     set_array_value(arr1, 0, int_);
     set_array_value(arr1, 1, arr2);
 
-    frame_reference_object(vm->frames->data[0], int_);
-    frame_reference_object(vm->frames->data[0], arr1);
-
-    mark(vm);
-
     munit_assert_ptr_not_null(int_);
     munit_assert_ptr_not_null(float_);
     munit_assert_ptr_not_null(string_);
     munit_assert_ptr_not_null(arr1);
     munit_assert_ptr_not_null(arr2);
 
+    frame_reference_object(vm->frames->data[0], int_);
+    frame_reference_object(vm->frames->data[0], arr1);
+
+    mark(vm);
+
+
     munit_assert_true(int_->is_marked);
-    munit_assert_true(float_->is_marked);
+    munit_assert_true(float_->is_marked); //marked through arr1
     munit_assert_true(arr1->is_marked);
     munit_assert_true(arr2->is_marked);
 
