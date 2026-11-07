@@ -28,6 +28,9 @@ static MunitResult test_trace_mark_scalars_snek_objects(const MunitParameter par
     munit_assert_not_null(int_obj);
     munit_assert_not_null(str_obj);
 
+    frame_t *frame = vm_frame_new();
+    vm_frame_push(vm, frame);
+
     frame_reference_object(vm->frames->data[0], float_obj);
     frame_reference_object(vm->frames->data[0], int_obj);
     frame_reference_object(vm->frames->data[0], str_obj);
@@ -53,6 +56,9 @@ static MunitResult test_trace_mark_array(const MunitParameter params[], void *da
 
     munit_assert_ptr_not_null(arr_obj1);
     munit_assert_not_null(arr_obj2);
+
+    frame_t *frame = vm_frame_new();
+    vm_frame_push(vm, frame);
 
     frame_reference_object(vm->frames->data[0], arr_obj1);
     frame_reference_object(vm->frames->data[0], arr_obj2);
@@ -86,6 +92,9 @@ static MunitResult test_trace_mark_vector3(const MunitParameter params[], void *
     munit_assert_ptr_not_null(vec3_b);
     munit_assert_ptr_not_null(arr);
     munit_assert_ptr_not_null(vec3_c);
+
+    frame_t *frame = vm_frame_new();
+    vm_frame_push(vm, frame);
 
     frame_reference_object(vm->frames->data[0], x);
     frame_reference_object(vm->frames->data[0], vec3_a);
@@ -159,7 +168,7 @@ static MunitResult test_garbage_collect(const MunitParameter params[], void *dat
 
     snek_object_t *arr1 = new_snek_array(vm, 2);
     snek_object_t *arr2 = new_snek_array(vm, 1);
-    set_array_value(arr2, 1, float_);
+    set_array_value(arr2, 0, float_);
     set_array_value(arr1, 0, int_);
     set_array_value(arr1, 1, arr2);
 
@@ -168,6 +177,9 @@ static MunitResult test_garbage_collect(const MunitParameter params[], void *dat
     munit_assert_ptr_not_null(string_);
     munit_assert_ptr_not_null(arr1);
     munit_assert_ptr_not_null(arr2);
+
+    frame_t *frame = vm_frame_new();
+    vm_frame_push(vm, frame);
 
     frame_reference_object(vm->frames->data[0], int_);
     frame_reference_object(vm->frames->data[0], arr1);
