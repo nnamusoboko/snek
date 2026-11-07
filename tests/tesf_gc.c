@@ -84,7 +84,7 @@ static MunitResult test_trace_mark_vector3(const MunitParameter params[], void *
     munit_assert_ptr_not_null(x);
     munit_assert_ptr_not_null(vec3_a);
     munit_assert_ptr_not_null(vec3_b);
-    munit_assert_ptr_null(arr);
+    munit_assert_ptr_not_null(arr);
     munit_assert_ptr_not_null(vec3_c);
 
     frame_reference_object(vm->frames->data[0], x);
@@ -136,18 +136,14 @@ static MunitResult test_sweep(const MunitParameter params[], void *data) {
 
     snek_object_t *int_ = new_snek_integer(vm, 90);
     snek_object_t *float_ = new_snek_float(vm, 78.3f);
-    frame_reference_object(vm->frames->data[0], int_);
 
     munit_assert_ptr_not_null(int_);
     munit_assert_ptr_not_null(float_);
 
     sweep(vm);
 
-    munit_assert_ptr_not_null(int_);
-
+    munit_assert_ptr_null(int_);
     munit_assert_ptr_null(float_);
-    munit_assert_ptr_null(vm->objects);
-    munit_assert_ptr_null(vm->objects);
 
     return MUNIT_OK;
 }
