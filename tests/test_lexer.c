@@ -1,6 +1,21 @@
 #include "munit.h"
 #include "../include/lexer.h"
 
+static MunitResult test_lexer_init(const MunitParameter params[], void *data) {
+    (void)params;
+    (void)data;
+
+    const char *source = "l = 20;";
+    lexer_t lexer = lexer_init(source);
+
+    munit_assert_string_equal(lexer.source, source);
+    munit_assert_int(lexer.current_char, ==, 0);
+    munit_assert_int(lexer.line_number, ==, 1);
+    munit_assert_int(lexer.token_start,  ==, 0);
+
+    return MUNIT_OK;
+}
+
 static MunitResult test_lexer_basic_tokens(const MunitParameter params[], void *data) {
     (void)params;
     (void)data;
@@ -37,6 +52,7 @@ static MunitResult test_lexer_basic_tokens(const MunitParameter params[], void *
 }
 
 static MunitTest lexer_tests[] = {
+    {"/lexer_init", test_lexer_init, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/basic_tokens", test_lexer_basic_tokens, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL}
 };
