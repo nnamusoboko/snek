@@ -169,3 +169,41 @@ static token_t identifier_token(lexer_t *lexer) {
     }
     return make_token(lexer, identifier_type(lexer));
 }
+
+
+token_t lexer_next_token(lexer_t *lexer) {
+    skip_whitespace(lexer);
+
+    lexer->token_start = lexer->token_start;
+    if (is_at_end(lexer)) {
+        return make_token(lexer, TOKEN_EOF);
+    }
+
+    char c = advance(lexer);
+    if (isalpha((unsigned char)c) || c == '_') return identifier_token(lexer);
+    if (isdigit((unsigned char)c)) return number_token(lexer);
+
+    switch(c) {
+        case '(': return make_token(lexer, TOKEN_LEFT_PAREN);
+        case ')': return make_token(lexer, TOKEN_RIGHT_PAREN);
+        case '+': return make_token(lexer, TOKEN_PLUS);
+        case '-': return make_token(lexer, TOKEN_MINUS);
+        case '*': return make_token(lexer, TOKEN_STAR);
+        case '/': return make_token(lexer, TOKEN_SLASH);
+        case ',': return make_token(lexer, TOKEN_COMMA);
+        case ';': return make_token(lexer, TOKEN_SEMICOLON);
+
+        case '=':
+            return make_token(lexer, match(lexer, '=') ? TOKEN_EQUAL_EQUAL : TOKEN_EQUAL);
+        case '!':
+            return make_token(lexer, match(lexer, '=') ? TOKEN_BANG_EQUAL : TOKEN_BANG);
+        case '<':
+            return make_token(lexer, match(lexer, '=') ? TOKEN_LESS_EQUAL : TOKEN_LESS);
+        case '>':
+            return make_token(lexer, match(lexer, '=') ? TOKEN_GREATER_EQUAL : TOKEN_GREATER);
+
+        case '"':
+            return string_token(lexer);
+    }
+    return error_token(lexer, "Unexpected character\n");
+}
