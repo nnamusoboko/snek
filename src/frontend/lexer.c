@@ -1,15 +1,18 @@
-#include "../../include/lexer.h"
+#include <ctype.h>
 #include <stdbool.h>
 #include <string.h>
+#include "../../include/lexer.h"
 
 
-char advance(lexer_t *lexer);
-char peek(lexer_t *lexer);
-char peek_next(lexer_t *lexer);
-bool match(lexer_t *lexer, char expected);
-void skip_whitespace(lexer_t *lexer);
-bool is_at_end(lexer_t *lexer);
-token_t make_token(lexer_t *lexer, token_type_t type);
+static char advance(lexer_t *lexer);
+static char peek(lexer_t *lexer);
+static char peek_next(lexer_t *lexer);
+static bool match(lexer_t *lexer, char expected);
+static void skip_whitespace(lexer_t *lexer);
+static bool is_at_end(lexer_t *lexer);
+static token_t make_token(lexer_t *lexer, token_type_t type);
+static token_type_t identifier_type(lexer_t *lexer);
+static token_type_t check_keyword( lexer_t *lexer, size_t start, size_t length, const char *rest, token_type_t type);
 
 
 lexer_t lexer_init(char *source) {
@@ -22,23 +25,23 @@ lexer_t lexer_init(char *source) {
 }
 
 
-char advance(lexer_t *lexer) {
+static char advance(lexer_t *lexer) {
     return lexer->source[lexer->current_char++];
 }
 
 
-char peek(lexer_t *lexer) {
+static char peek(lexer_t *lexer) {
     return lexer->source[lexer->current_char];
 }
 
 
-char peek_next(lexer_t *lexer) {
+static char peek_next(lexer_t *lexer) {
     if (is_at_end(lexer)) return '\0';
     return lexer->source[lexer->current_char + 1];
 }
 
 
-bool match(lexer_t *lexer, char expected) {
+static bool match(lexer_t *lexer, char expected) {
     if (is_at_end(lexer)) return false;
     if (lexer->source[lexer->current_char] != expected) return false;
     lexer->current_char++;
@@ -46,7 +49,7 @@ bool match(lexer_t *lexer, char expected) {
 }
 
 
-void skip_whitespace(lexer_t *lexer) {
+static void skip_whitespace(lexer_t *lexer) {
     while (true) {
         char c = peek(lexer);
         switch(c) {
@@ -71,12 +74,12 @@ void skip_whitespace(lexer_t *lexer) {
     }
 }
 
-bool is_at_end(lexer_t *lexer) {
+static bool is_at_end(lexer_t *lexer) {
     return lexer->source[lexer->current_char] == '\0';
 }
 
 
-token_t make_token(lexer_t *lexer, token_type_t type) {
+static token_t make_token(lexer_t *lexer, token_type_t type) {
     token_t token;
     token.type = type;
     token.literal = &lexer->source[lexer->token_start];
@@ -87,7 +90,7 @@ token_t make_token(lexer_t *lexer, token_type_t type) {
 }
 
 
-token_t error_token(lexer_t *lexer, const char *message) {
+static token_t error_token(lexer_t *lexer, const char *message) {
     token_t token;
     token.type = TOKEN_ERROR;
     token.literal = message;
@@ -95,4 +98,74 @@ token_t error_token(lexer_t *lexer, const char *message) {
     token.length = strlen(message);
     token.position = lexer->token_start;
     return token;
+}
+
+
+static token_t string_token(lexer_t *lexer) {
+    while (peek(lexer) != '"' && !is_at_end(lexer)) {
+        if (peek(lexer) == '\n') lexer->line_number++;
+        advance(lexer);
+    }
+
+    if (is_at_end(lexer)) {
+        return error_token(lexer, "Unterminated string");
+    }
+
+    advance(lexer);
+    return make_token(lexer, TOKEN_STR);
+}
+
+
+static token_t number_token(lexer_t *lexer) {
+    while (isdigit((unsigned char)peek(lexer))) {
+        advance(lexer);
+    }
+
+    if (peek(lexer) == '.' && isdigit((unsigned char)peek_next(lexer))) {
+        advance(lexer);
+
+        while(isdigit((unsigned char)peek(lexer))) {
+            advance(lexer);
+        }
+        return make_token(lexer, TOKEN_FLOAT);
+    }
+    return make_token(lexer, TOKEN_INT);
+}
+
+
+static token_type_t check_keyword(
+    lexer_t *lexer,
+    size_t start,
+    size_t length,
+    const char *rest,
+    token_type_t type
+) {
+    size_t curent_token_len = lexer->current_char - lexer->token_start;
+    size_t expected_total_len = start + length;
+    int is_match = memcmp(lexer->source + lexer->token_start, rest, length);
+
+    if (curent_token_len == expected_total_len && is_match == 0) {
+        return type;
+    }
+    return TOKEN_IDENT;
+}
+
+
+static token_type_t identifier_type(lexer_t *lexer) {
+    switch(lexer->source[lexer->token_start]) {
+        case 'd': return check_keyword(lexer, 1, 2, "ef", TOKEN_DEF);
+        case 'e': return check_keyword(lexer, 1, 2, "lse", TOKEN_ELSE);
+        case 'i': return check_keyword(lexer, 1, 2, "f", TOKEN_IF);
+        case 'l': return check_keyword(lexer, 1, 2, "et", TOKEN_LET);
+        case 'r': return check_keyword(lexer, 1, 2, "eturn", TOKEN_RETURN);
+    }
+    return TOKEN_IDENT;
+}
+
+
+static token_t identifier_token(lexer_t *lexer) {
+    while(isalnum((unsigned char)peek(lexer)) || peek(lexer) == '_') {
+        advance(lexer);
+    }
+    return make_token(lexer, identifier_type(lexer));
 }
