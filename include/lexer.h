@@ -1,41 +1,60 @@
 #ifndef LEXER_H
 #define LEXER_H
 
+#include <cstddef>
+#include <stddef.h>
+
 typedef enum TokenType{
+    // control tokens
     TOKEN_EOF,
-    TOKEN_ILLEGAL,
+    TOKEN_ERROR,
 
-    TOKEN_IDENT,
-    TOKEN_INT,
-    TOKEN_STR,
-    TOKEN_ARR,
-    TOKEN_VEC3,
-    TOKEN_FLOAT,
+    // literals and identifiers
+    TOKEN_IDENT, TOKEN_INT,
+    TOKEN_STR, TOKEN_ARR,
+    TOKEN_VEC3, TOKEN_FLOAT,
 
-    TOKEN_ASSIGN,
-    TOKEN_PLUS,
-    TOKEN_SLASH,
-    TOKEN_ASTERISK,
+    // keywords
+    TOKEN_LET, TOKEN_DEF, TOKEN_IF,
+    TOKEN_ELSE, TOKEN_RETURN,
 
-    TOKEN_LPAREN,
-    TOKEN_RPAREN,
+    // one or more character operators
+    TOKEN_EQUAL, TOKEN_EQUAL_EQUAL,
+    TOKEN_BANG, TOKEN_BANG_EQUAL,
+    TOKEN_LESS, TOKEN_LESS_EQUAL,
+    TOKEN_GREATER, TOKEN_GREATER_EQUAL,
 
-    TOKEN_LBRACE,
-    TOKEN_RBRACE
+    // single character symbols
+    TOKEN_LEFT_PAREN, TOKEN_RIGHT_PAREN,
+    TOKEN_PLUS, TOKEN_MINUS,
+    TOKEN_STAR, TOKEN_SLASH,
+    TOKEN_COMMA, TOKEN_SEMICOLON,
 } token_type_t;
 
 typedef struct Token {
-    token_type_t type;
     const char *literal;
-    int position;
+    size_t position;
+    size_t line_number;
+    token_type_t type;
 } token_t;
 
 typedef struct LexerState {
-    int token_start;
-    int current_char;
-    int line_number;
     char *source;
+    size_t token_start;
+    size_t current_char;
+    size_t line_number;
 } lstate_t;
 
+// Initializes a new lexer instance with given source string
+lstate_t lexer_int(char *source);
+
+/**
+ * Scans and returns the next token on demand.
+ * This is the primary function called repeatedly by the parser.
+ */
+token_t lexer_next_token(lstate_t *lexer);
+
+// Helper to check if two token text literals match.
+bool token_matches(token_t token, const char *expected);
 
 #endif
