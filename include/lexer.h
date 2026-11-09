@@ -1,8 +1,8 @@
 #ifndef LEXER_H
 #define LEXER_H
 
-#include <cstddef>
 #include <stddef.h>
+#include <stdbool.h>
 
 typedef enum TokenType{
     // control tokens
@@ -35,6 +35,7 @@ typedef struct Token {
     const char *literal;
     size_t position;
     size_t line_number;
+    size_t length;
     token_type_t type;
 } token_t;
 
@@ -43,16 +44,16 @@ typedef struct LexerState {
     size_t token_start;
     size_t current_char;
     size_t line_number;
-} lstate_t;
+} lexer_t;
 
 // Initializes a new lexer instance with given source string
-lstate_t lexer_int(char *source);
+lexer_t lexer_init(char *source);
 
 /**
  * Scans and returns the next token on demand.
  * This is the primary function called repeatedly by the parser.
  */
-token_t lexer_next_token(lstate_t *lexer);
+token_t lexer_next_token(lexer_t *lexer);
 
 // Helper to check if two token text literals match.
 bool token_matches(token_t token, const char *expected);
