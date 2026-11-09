@@ -15,7 +15,7 @@ static token_type_t identifier_type(lexer_t *lexer);
 static token_type_t check_keyword( lexer_t *lexer, size_t start, size_t length, const char *rest, token_type_t type);
 
 
-lexer_t lexer_init(char *source) {
+lexer_t lexer_init(const char *source) {
     return (lexer_t){
         .current_char = 0,
         .source = source,

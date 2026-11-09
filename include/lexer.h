@@ -40,14 +40,14 @@ typedef struct Token {
 } token_t;
 
 typedef struct LexerState {
-    char *source;
+    const char *source;
     size_t token_start;
     size_t current_char;
     size_t line_number;
 } lexer_t;
 
 // Initializes a new lexer instance with given source string
-lexer_t lexer_init(char *source);
+lexer_t lexer_init(const char *source);
 
 /**
  * Scans and returns the next token on demand.
