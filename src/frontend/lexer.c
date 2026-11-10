@@ -154,10 +154,10 @@ static token_type_t check_keyword(
 static token_type_t identifier_type(lexer_t *lexer) {
     switch(lexer->source[lexer->start]) {
         case 'd': return check_keyword(lexer, 1, 2, "ef", TOKEN_DEF);
-        case 'e': return check_keyword(lexer, 1, 2, "lse", TOKEN_ELSE);
-        case 'i': return check_keyword(lexer, 1, 2, "f", TOKEN_IF);
+        case 'e': return check_keyword(lexer, 1, 3, "lse", TOKEN_ELSE);
+        case 'i': return check_keyword(lexer, 1, 1, "f", TOKEN_IF);
         case 'l': return check_keyword(lexer, 1, 2, "et", TOKEN_LET);
-        case 'r': return check_keyword(lexer, 1, 2, "eturn", TOKEN_RETURN);
+        case 'r': return check_keyword(lexer, 1, 5, "eturn", TOKEN_RETURN);
     }
     return TOKEN_IDENT;
 }
