@@ -32,7 +32,7 @@ typedef enum TokenType{
 } token_type_t;
 
 typedef struct Token {
-    const char *literal;
+    const char *start;
     size_t position;
     size_t line_number;
     size_t length;

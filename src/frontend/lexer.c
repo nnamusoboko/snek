@@ -82,7 +82,7 @@ static bool is_at_end(lexer_t *lexer) {
 static token_t make_token(lexer_t *lexer, token_type_t type) {
     token_t token;
     token.type = type;
-    token.literal = &lexer->source[lexer->token_start];
+    token.start = &lexer->source[lexer->token_start];
     token.line_number = lexer->line_number;
     token.length = lexer->current_char - lexer->token_start;
     token.position = lexer->token_start;
@@ -93,7 +93,7 @@ static token_t make_token(lexer_t *lexer, token_type_t type) {
 static token_t error_token(lexer_t *lexer, const char *message) {
     token_t token;
     token.type = TOKEN_ERROR;
-    token.literal = message;
+    token.start = message;
     token.line_number = lexer->line_number;
     token.length = strlen(message);
     token.position = lexer->token_start;
