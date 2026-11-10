@@ -74,6 +74,7 @@ static void skip_whitespace(lexer_t *lexer) {
     }
 }
 
+
 static bool is_at_end(lexer_t *lexer) {
     return lexer->source[lexer->current_char] == '\0';
 }
@@ -194,13 +195,13 @@ token_t lexer_next_token(lexer_t *lexer) {
         case ';': return make_token(lexer, TOKEN_SEMICOLON);
 
         case '=':
-            return make_token(lexer, match(lexer, '=') ? TOKEN_EQUAL_EQUAL : TOKEN_EQUAL);
+            return make_token(lexer, (match(lexer, '=') ? TOKEN_EQUAL_EQUAL : TOKEN_EQUAL));
         case '!':
-            return make_token(lexer, match(lexer, '=') ? TOKEN_BANG_EQUAL : TOKEN_BANG);
+            return make_token(lexer, (match(lexer, '=') ? TOKEN_BANG_EQUAL : TOKEN_BANG));
         case '<':
-            return make_token(lexer, match(lexer, '=') ? TOKEN_LESS_EQUAL : TOKEN_LESS);
+            return make_token(lexer, (match(lexer, '=') ? TOKEN_LESS_EQUAL : TOKEN_LESS));
         case '>':
-            return make_token(lexer, match(lexer, '=') ? TOKEN_GREATER_EQUAL : TOKEN_GREATER);
+            return make_token(lexer, (match(lexer, '=') ? TOKEN_GREATER_EQUAL : TOKEN_GREATER));
 
         case '"':
             return string_token(lexer);
