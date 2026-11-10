@@ -208,3 +208,9 @@ token_t lexer_next_token(lexer_t *lexer) {
     }
     return error_token(lexer, "Unexpected character\n");
 }
+
+
+bool token_matches(token_t token, const char *expected) {
+    if (strlen(expected) != token.length) return false;
+    return memcmp(token.start, expected, token.length) == 0;
+}
