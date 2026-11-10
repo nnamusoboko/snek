@@ -174,7 +174,7 @@ static token_t identifier_token(lexer_t *lexer) {
 token_t lexer_next_token(lexer_t *lexer) {
     skip_whitespace(lexer);
 
-    lexer->token_start = lexer->token_start;
+    lexer->token_start = lexer->current_char;
     if (is_at_end(lexer)) {
         return make_token(lexer, TOKEN_EOF);
     }
