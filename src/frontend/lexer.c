@@ -142,7 +142,7 @@ static token_type_t check_keyword(
 ) {
     size_t curent_token_len = lexer->current_char - lexer->start;
     size_t expected_total_len = start + length;
-    int is_match = memcmp(lexer->source + lexer->start, rest, length);
+    int is_match = memcmp(lexer->source + lexer->start + start, rest, length);
 
     if (curent_token_len == expected_total_len && is_match == 0) {
         return type;
