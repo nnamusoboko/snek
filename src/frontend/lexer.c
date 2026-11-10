@@ -20,7 +20,7 @@ lexer_t lexer_init(const char *source) {
         .current_char = 0,
         .source = source,
         .line_number = 1,
-        .token_start = 0
+        .start = 0
     };
 }
 
@@ -82,10 +82,10 @@ static bool is_at_end(lexer_t *lexer) {
 static token_t make_token(lexer_t *lexer, token_type_t type) {
     token_t token;
     token.type = type;
-    token.start = &lexer->source[lexer->token_start];
+    token.start = &lexer->source[lexer->start];
     token.line_number = lexer->line_number;
-    token.length = lexer->current_char - lexer->token_start;
-    token.position = lexer->token_start;
+    token.length = lexer->current_char - lexer->start;
+    token.position = lexer->start;
     return token;
 }
 
@@ -96,7 +96,7 @@ static token_t error_token(lexer_t *lexer, const char *message) {
     token.start = message;
     token.line_number = lexer->line_number;
     token.length = strlen(message);
-    token.position = lexer->token_start;
+    token.position = lexer->start;
     return token;
 }
 
@@ -140,9 +140,9 @@ static token_type_t check_keyword(
     const char *rest,
     token_type_t type
 ) {
-    size_t curent_token_len = lexer->current_char - lexer->token_start;
+    size_t curent_token_len = lexer->current_char - lexer->start;
     size_t expected_total_len = start + length;
-    int is_match = memcmp(lexer->source + lexer->token_start, rest, length);
+    int is_match = memcmp(lexer->source + lexer->start, rest, length);
 
     if (curent_token_len == expected_total_len && is_match == 0) {
         return type;
@@ -152,7 +152,7 @@ static token_type_t check_keyword(
 
 
 static token_type_t identifier_type(lexer_t *lexer) {
-    switch(lexer->source[lexer->token_start]) {
+    switch(lexer->source[lexer->start]) {
         case 'd': return check_keyword(lexer, 1, 2, "ef", TOKEN_DEF);
         case 'e': return check_keyword(lexer, 1, 2, "lse", TOKEN_ELSE);
         case 'i': return check_keyword(lexer, 1, 2, "f", TOKEN_IF);
@@ -174,7 +174,7 @@ static token_t identifier_token(lexer_t *lexer) {
 token_t lexer_next_token(lexer_t *lexer) {
     skip_whitespace(lexer);
 
-    lexer->token_start = lexer->current_char;
+    lexer->start = lexer->current_char;
     if (is_at_end(lexer)) {
         return make_token(lexer, TOKEN_EOF);
     }

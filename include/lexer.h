@@ -41,7 +41,7 @@ typedef struct Token {
 
 typedef struct LexerState {
     const char *source;
-    size_t token_start;
+    size_t start;
     size_t current_char;
     size_t line_number;
 } lexer_t;

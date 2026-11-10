@@ -11,7 +11,7 @@ static MunitResult test_lexer_init(const MunitParameter params[], void *data) {
     munit_assert_string_equal(lexer.source, source);
     munit_assert_int(lexer.current_char, ==, 0);
     munit_assert_int(lexer.line_number, ==, 1);
-    munit_assert_int(lexer.token_start,  ==, 0);
+    munit_assert_int(lexer.start,  ==, 0);
 
     return MUNIT_OK;
 }
