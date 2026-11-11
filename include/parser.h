@@ -50,7 +50,7 @@ typedef struct AstNode {
 typedef struct ParserState {
     lexer_t *lexer;
     token_t current;
-    token_t peak;
+    token_t peek;
     bool had_error;
     bool panic_mode;
 } parser_t;
