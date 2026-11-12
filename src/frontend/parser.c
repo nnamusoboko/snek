@@ -86,6 +86,11 @@ void parser_advance(parser_t *parser) {
 
 
 parser_t parser_init(lexer_t *lexer) {
+    if (lexer == NULL) {
+        fprintf(stderr, "Internal compiler error\n");
+        abort();
+    }
+
     parser_t parser;
     parser.lexer =lexer;
     parser.had_error = false;
