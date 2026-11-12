@@ -4,6 +4,8 @@
 #include "../../include/parser.h"
 #include "../../include/lexer.h"
 
+static ast_node_t *parse_primary(parser_t *parser);
+static ast_node_t *parse_add(parser_t *parser);
 
 ast_node_t *ast_new_literal(ast_node_kind_t kind, token_t token) {
     ast_node_t *node = calloc(1, sizeof(*node));
@@ -93,6 +95,61 @@ parser_t parser_init(lexer_t *lexer) {
     parser_advance(&parser);
 
     return parser;
+}
+
+
+ast_node_t *parse_primary(parser_t *parser) {
+    switch(parser->current.type) {
+        case TOKEN_INT: {
+            token_t token = parser->current;
+            parser_advance(parser);
+            return ast_new_literal(NODE_INT, token);
+        }
+        case TOKEN_FLOAT: {
+            token_t token = parser->current;
+            parser_advance(parser);
+            return ast_new_literal(NODE_FLOAT, token);
+        }
+        case TOKEN_STR: {
+            token_t token = parser->current;
+            parser_advance(parser);
+            return ast_new_literal(NODE_STR, token);
+        }
+        case TOKEN_IDENT: {
+            token_t token = parser->current;
+            parser_advance(parser);
+            return ast_new_literal(NODE_VAR, token);
+        }
+        case TOKEN_LEFT_PAREN: {
+            parser_advance(parser);
+            ast_node_t *node = parse_expr(parser);
+            if (parser->current.type != TOKEN_RIGHT_PAREN) {
+                fprintf(
+                    stderr, "Syntax error at position %zu: expected ')', got '%s'\n",
+                    parser->current.position, parser->current.start
+                );
+            }
+            parser_advance(parser);
+            return node;
+        }
+        default:
+            return NULL;
+    }
+}
+
+
+ast_node_t *parse_add(parser_t *parser) {
+    ast_node_t *left = parse_primary(parser);
+    if (left == NULL) {
+        return NULL;
+    }
+    while(parser->current.type == TOKEN_PLUS || parser->current.type == TOKEN_MINUS) {
+        token_type_t op = parser->current.type;
+        parser_advance(parser);
+        ast_node_t *right = parse_primary(parser);
+        left = ast_new_binary(op, left, right);
+    }
+    return left;
 }
 
 
