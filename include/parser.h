@@ -62,7 +62,7 @@ ast_node_t *parse_expr(parser_t *parser);
 
 ast_node_t *ast_new_literal(ast_node_kind_t kind, token_t token);
 ast_node_t *ast_new_binary(token_type_t op, ast_node_t *left, ast_node_t *right);
-ast_node_t *new_new_assign(ast_node_kind_t kind, token_t name, ast_node_t *value);
+ast_node_t *ast_new_assign(ast_node_kind_t kind, token_t name, ast_node_t *value);
 
 void ast_free(ast_node_t *node);
 
