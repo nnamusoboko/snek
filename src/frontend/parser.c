@@ -173,7 +173,6 @@ ast_node_t *parse_expr(parser_t *parser) {
 ast_node_t *parse_stmt(parser_t *parser) {
     if (parser->current.type == TOKEN_LET) {
         parser_advance(parser); // consume 'let'
-        ast_node_t *value;
         if (parser->current.type == TOKEN_IDENT) {
             parser->had_error = true;
             return NULL;
@@ -186,6 +185,11 @@ ast_node_t *parse_stmt(parser_t *parser) {
             return NULL;
         }
         parser_advance(parser); // consume '='
+
+        ast_node_t *value = parse_expr(parser);
+        if (value == NULL) {
+            return NULL;
+        }
 
         if (parser->current.type == TOKEN_SEMICOLON) {
             parser->had_error = true;
