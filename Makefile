@@ -7,13 +7,15 @@ SRC		:= 	src/constants.c \
          	src/objects/create_objects.c \
           	src/runtime/stack.c \
            	src/runtime/vm.c \
-            src/frontend/lexer.c
+            src/frontend/lexer.c \
+            src/frontend/parser.c
 
 TESTS	:=	tests/munit.c \
            	tests/test_create_objects.c \
             tests/test_compute.c \
             tests/tesf_gc.c \
             tests/test_lexer.c \
+            tests/test_parser.c \
             tests/test_main.c
 
 TEST_BIN	:=	run_tests
