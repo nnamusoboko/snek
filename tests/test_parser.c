@@ -1,9 +1,9 @@
+#include <stdlib.h>
 #include "munit.h"
 #include "../include/parser.h"
-#include <stdlib.h>
 
 
-static void *test_setup(const MunitParameter params[], void *user_data) {
+static void *test_setup_lexer(const MunitParameter params[], void *user_data) {
     (void)params;
     (void)user_data;
 
@@ -14,8 +14,25 @@ static void *test_setup(const MunitParameter params[], void *user_data) {
 }
 
 
-void static test_tear_down(void *fixture) {
+static void *test_setup_parser(const MunitParameter params[], void *data) {
+    lexer_t *lexer = test_setup_lexer(params, data);
+    parser_t *parser = calloc(1, sizeof(*parser));
+    munit_assert_not_null(parser);
+
+    *parser =  parser_init(lexer);
+    return parser;
+}
+
+
+static void  test_tear_down(void *fixture) {
     free(fixture);
+}
+
+
+static void test_tear_down_parser(void *fixture) {
+    parser_t *parser = (parser_t *)fixture;
+    free(parser->lexer);
+    free(parser);
 }
 
 
@@ -35,19 +52,86 @@ static MunitResult test_parser_init(const MunitParameter params[], void *data) {
     munit_assert_int(parser.peek.length, ==, 1);
     munit_assert_memory_equal(1, parser.peek.start, "x");
 
+    return MUNIT_OK;
+}
 
-    // munit_assert_string_equal(parser.peek.start, "x");
+
+static MunitResult test_ast_new_literal_int(const MunitParameter params[], void *data) {
+    (void)params;
+    (void)data;
+
+    const char *src_code = "20";
+    token_t token = {
+        .type = TOKEN_INT,
+        .length = 2,
+        .start = src_code,
+        .line_number = 1
+    };
+
+    ast_node_t *node = ast_new_literal(NODE_INT, token);
+    munit_assert_not_null(node);
+
+    munit_assert_int(node->kind, ==, NODE_INT);
+    munit_assert_int(node->data.token.type, ==, TOKEN_INT);
+    munit_assert_int(node->data.token.length, ==, 2);
+    munit_assert_memory_equal(2, node->data.token.start, "20");
+
+    ast_free(node);
 
     return MUNIT_OK;
 }
 
 
-// static MunitResult test_ast_new_literal(const MunitParameter params[], void *data) {
-//     (void)params;
-//     (void)data;
+static MunitResult test_ast_new_literal_float(const MunitParameter params[], void *data) {
+    (void)params;
+    (void)data;
 
-//     ast_node_t *ast_new_literal(ast_node_kind_t kind, token_t token);
-// }
+    const char *src_code = "20.5";
+    token_t token = {
+        .type = TOKEN_INT,
+        .length = 4,
+        .start = src_code,
+        .line_number = 1
+    };
+
+    ast_node_t *node = ast_new_literal(NODE_FLOAT, token);
+    munit_assert_not_null(node);
+
+    munit_assert_int(node->kind, ==, NODE_FLOAT);
+    munit_assert_int(node->data.token.type, ==, TOKEN_FLOAT);
+    munit_assert_int(node->data.token.length, ==, 3);
+    munit_assert_memory_equal(4, node->data.token.start, "20.5");
+
+    ast_free(node);
+
+    return MUNIT_OK;
+}
+
+
+static MunitResult test_ast_new_literal_str(const MunitParameter params[], void *data) {
+    (void)params;
+    (void)data;
+
+    const char *src_code = "hello";
+    token_t token = {
+        .type = TOKEN_STR,
+        .length = 5,
+        .start = src_code,
+        .line_number = 1
+    };
+
+    ast_node_t *node = ast_new_literal(NODE_STR, token);
+    munit_assert_not_null(node);
+
+    munit_assert_int(node->kind, ==, NODE_STR);
+    munit_assert_int(node->data.token.type, ==, TOKEN_STR);
+    munit_assert_int(node->data.token.length, ==, 5);
+    munit_assert_memory_equal(5, node->data.token.start, "hello");
+
+    ast_free(node);
+
+    return MUNIT_OK;
+}
 
 
 // static MunitResult test_ast_new_binary(const MunitParameter params[], void *data) {
@@ -90,7 +174,10 @@ static MunitResult test_parser_init(const MunitParameter params[], void *data) {
 
 
 static MunitTest parser_tests[] = {
-    {"/parser_init",    test_parser_init,  test_setup, test_tear_down, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/parser_init",    test_parser_init,  test_setup_lexer, test_tear_down, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/ast_new_literal_int",    test_ast_new_literal_int,  NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/ast_new_literal_float",    test_ast_new_literal_float,  NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/ast_new_literal_str",    test_ast_new_literal_str,  NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL}
 };
 
