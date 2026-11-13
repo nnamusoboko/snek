@@ -88,7 +88,7 @@ static MunitResult test_ast_new_literal_float(const MunitParameter params[], voi
 
     const char *src_code = "20.5";
     token_t token = {
-        .type = TOKEN_INT,
+        .type = TOKEN_FLOAT,
         .length = 4,
         .start = src_code,
         .line_number = 1
@@ -99,7 +99,7 @@ static MunitResult test_ast_new_literal_float(const MunitParameter params[], voi
 
     munit_assert_int(node->kind, ==, NODE_FLOAT);
     munit_assert_int(node->data.token.type, ==, TOKEN_FLOAT);
-    munit_assert_int(node->data.token.length, ==, 3);
+    munit_assert_int(node->data.token.length, ==, 4);
     munit_assert_memory_equal(4, node->data.token.start, "20.5");
 
     ast_free(node);
