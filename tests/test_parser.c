@@ -112,11 +112,11 @@ static MunitResult test_ast_new_literal_str(const MunitParameter params[], void 
     (void)params;
     (void)data;
 
-    const char *src_code = "hello";
+    const char *snek_src_code = "\"hello\"";
     token_t token = {
         .type = TOKEN_STR,
-        .length = 5,
-        .start = src_code,
+        .length = 7,
+        .start = snek_src_code,
         .line_number = 1
     };
 
@@ -125,8 +125,8 @@ static MunitResult test_ast_new_literal_str(const MunitParameter params[], void 
 
     munit_assert_int(node->kind, ==, NODE_STR);
     munit_assert_int(node->data.token.type, ==, TOKEN_STR);
-    munit_assert_int(node->data.token.length, ==, 5);
-    munit_assert_memory_equal(5, node->data.token.start, "hello");
+    munit_assert_int(node->data.token.length, ==, 7);
+    munit_assert_memory_equal(7, node->data.token.start, snek_src_code);
 
     ast_free(node);
 
