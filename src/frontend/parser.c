@@ -178,14 +178,14 @@ ast_node_t *parse_expr(parser_t *parser) {
 ast_node_t *parse_stmt(parser_t *parser) {
     if (parser->current.type == TOKEN_LET) {
         parser_advance(parser); // consume 'let'
-        if (parser->current.type == TOKEN_IDENT) {
+        if (parser->current.type != TOKEN_IDENT) {
             parser->had_error = true;
             return NULL;
         }
         token_t name = parser->current;
         parser_advance(parser); // consume indentifier
 
-        if (parser->current.type == TOKEN_EQUAL) {
+        if (parser->current.type != TOKEN_EQUAL) {
             parser->had_error = true;
             return NULL;
         }
@@ -196,7 +196,7 @@ ast_node_t *parse_stmt(parser_t *parser) {
             return NULL;
         }
 
-        if (parser->current.type == TOKEN_SEMICOLON) {
+        if (parser->current.type != TOKEN_SEMICOLON) {
             parser->had_error = true;
             return NULL;
         }
@@ -204,7 +204,7 @@ ast_node_t *parse_stmt(parser_t *parser) {
         return ast_new_assign(NODE_VAR_DECL, name, value);
     }
     ast_node_t *expr = parse_expr(parser);
-    if (parser->current.type == TOKEN_SEMICOLON) {
+    if (parser->current.type != TOKEN_SEMICOLON) {
         parser->had_error = true;
         ast_free(expr);
         return NULL;
