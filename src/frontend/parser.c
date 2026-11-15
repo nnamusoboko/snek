@@ -203,7 +203,12 @@ ast_node_t *parse_stmt(parser_t *parser) {
         parser_advance(parser); // consume ';'
         return ast_new_assign(NODE_VAR_DECL, name, value);
     }
+
     ast_node_t *expr = parse_expr(parser);
+    if (expr == NULL) {
+        return NULL;
+    }
+
     if (parser->current.type != TOKEN_SEMICOLON) {
         parser->had_error = true;
         ast_free(expr);
@@ -212,6 +217,7 @@ ast_node_t *parse_stmt(parser_t *parser) {
     parser_advance(parser); // consume ';'
     ast_node_t *node = calloc(1, sizeof(*node));
     if (node == NULL) {
+        free(expr);
         return NULL;
     }
     node->kind = NODE_EXPR_STMT;
