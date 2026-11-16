@@ -9,7 +9,10 @@ static void *test_setup_lexer(const MunitParameter params[], void *user_data) {
 
     char *src_code_str = "let x = 20;";
     lexer_t *lexer = calloc(1, sizeof(*lexer));
-    *lexer = lexer_init(src_code_str);
+    if (lexer == NULL) {
+        exit(1);
+    }
+    *lexer = lexer_init(snek_src_code_str);
     return lexer;
 }
 
@@ -31,7 +34,9 @@ static void  test_tear_down(void *fixture) {
 
 static void test_tear_down_parser(void *fixture) {
     parser_t *parser = (parser_t *)fixture;
-    free(parser->lexer);
+    if (parser->lexer != NULL) {
+        free(parser->lexer);
+    }
     free(parser);
 }
 
