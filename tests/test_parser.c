@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include <stddef.h>
 #include "munit.h"
 #include "../include/parser.h"
 
@@ -7,7 +8,7 @@ static void *test_setup_lexer(const MunitParameter params[], void *user_data) {
     (void)params;
     (void)user_data;
 
-    char *src_code_str = "let x = 20;";
+    char *snek_src_code_str = "let x = 20;\nlet y = \"hello\";";
     lexer_t *lexer = calloc(1, sizeof(*lexer));
     if (lexer == NULL) {
         exit(1);
@@ -139,6 +140,38 @@ static MunitResult test_ast_new_literal_str(const MunitParameter params[], void 
 }
 
 
+static MunitResult test_ast_free(const MunitParameter params[], void *data) {
+    (void)params;
+    (void)data;
+
+    token_t token = {
+        .type= TOKEN_INT,
+        .start = "203",
+        .length= 3,
+        .line_number = 1,
+        .position = 4
+    };
+
+    ast_node_t *node = ast_new_literal(NODE_INT, token);
+    munit_assert_ptr_not_null(node);
+
+    ast_free(node); // verify that there is no leak
+
+    return MUNIT_OK;
+}
+
+
+// static MunitResult test_parse_stmt(const MunitParameter params[], void *data) {
+//     (void)params;
+
+//     const char *snek_src_code =  "let x = 20;\nlet y = \"hello\";";
+//     lexer_t lexer = lexer_init(snek_src_code);
+//     parser_t parser = parser_init(&lexer);
+
+//     return MUNIT_OK;
+// }
+
+
 // static MunitResult test_ast_new_binary(const MunitParameter params[], void *data) {
 //     (void)params;
 //     (void)data;
@@ -154,14 +187,6 @@ static MunitResult test_ast_new_literal_str(const MunitParameter params[], void 
 // }
 
 
-// static MunitResult test_parse_stmt(const MunitParameter params[], void *data) {
-//     (void)params;
-//     (void)data;
-
-//     ast_node_t *parse_stmt(parser_t *parser);
-// }
-
-
 // static MunitResult test_parse_expr(const MunitParameter params[], void *data) {
 //     (void)params;
 //     (void)data;
@@ -170,12 +195,6 @@ static MunitResult test_ast_new_literal_str(const MunitParameter params[], void 
 // }
 
 
-// static MunitResult test_ast_free(const MunitParameter params[], void *data) {
-//     (void)params;
-//     (void)data;
-
-//     void ast_free(ast_node_t *node);
-// }
 
 
 static MunitTest parser_tests[] = {
@@ -183,6 +202,8 @@ static MunitTest parser_tests[] = {
     {"/ast_new_literal_int",    test_ast_new_literal_int,  NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/ast_new_literal_float",    test_ast_new_literal_float,  NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/ast_new_literal_str",    test_ast_new_literal_str,  NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/ast_free",    test_ast_free,  NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    // {"/parse_stmt",    test_parse_stmt,  test_setup_parser, test_tear_down_parser, MUNIT_TEST_OPTION_NONE, NULL},
     {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL}
 };
 
