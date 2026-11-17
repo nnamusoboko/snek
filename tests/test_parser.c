@@ -161,15 +161,39 @@ static MunitResult test_ast_free(const MunitParameter params[], void *data) {
 }
 
 
-// static MunitResult test_parse_stmt(const MunitParameter params[], void *data) {
-//     (void)params;
+static MunitResult test_parse_stmt(const MunitParameter params[], void *data) {
+    (void)params;
 
-//     const char *snek_src_code =  "let x = 20;\nlet y = \"hello\";";
-//     lexer_t lexer = lexer_init(snek_src_code);
-//     parser_t parser = parser_init(&lexer);
+    const char *snek_src_code =  "let x = 20 + m;";
+    lexer_t lexer = lexer_init(snek_src_code);
+    parser_t parser = parser_init(&lexer);
 
-//     return MUNIT_OK;
-// }
+    ast_node_t *node = parse_stmt(&parser);
+    ast_node_t *value = node->data.assign.value;
+    ast_node_t *left = node->data.assign.value->data.binary.left;
+    ast_node_t *right = node->data.assign.value->data.binary.right;
+
+    munit_assert_ptr_not_null(node);
+    munit_assert_ptr_not_null(value);
+    munit_assert_ptr_not_null(left);
+    munit_assert_ptr_not_null(right);
+
+    munit_assert_int(node->data.assign.name.length, ==, 1);
+    munit_assert_memory_equal(1, node->data.assign.name.start, "x");
+    munit_assert_memory_equal(2, left->data.token.start, "20");
+    munit_assert_memory_equal(1, right->data.token.start, "m");
+
+    munit_assert_int(node->kind, ==, NODE_VAR_DECL);
+    munit_assert_int(node->data.assign.name.type, ==, TOKEN_IDENT);
+    munit_assert_int(value->kind, ==, NODE_ADD);
+    munit_assert_int(value->data.binary.op, == , TOKEN_PLUS);
+    munit_assert_int(left->kind, ==, NODE_INT);
+    munit_assert_int(right->kind, ==, NODE_VAR);
+
+    ast_free(node);
+
+    return MUNIT_OK;
+}
 
 
 // static MunitResult test_ast_new_binary(const MunitParameter params[], void *data) {
@@ -203,7 +227,7 @@ static MunitTest parser_tests[] = {
     {"/ast_new_literal_float",    test_ast_new_literal_float,  NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/ast_new_literal_str",    test_ast_new_literal_str,  NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/ast_free",    test_ast_free,  NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
-    // {"/parse_stmt",    test_parse_stmt,  test_setup_parser, test_tear_down_parser, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/parse_stmt",    test_parse_stmt,  test_setup_parser, test_tear_down_parser, MUNIT_TEST_OPTION_NONE, NULL},
     {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL}
 };
 
