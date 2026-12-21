@@ -196,6 +196,78 @@ static MunitResult test_parse_stmt(const MunitParameter params[], void *data) {
 }
 
 
+static MunitResult test_parse_mul_precedence(const MunitParameter params[], void *data) {
+    (void)params;
+    (void)data;
+
+    // 1 + 2 * 3  =>  1 + (2 * 3)
+    lexer_t lexer = lexer_init("1 + 2 * 3;");
+    parser_t parser = parser_init(&lexer);
+    ast_node_t *node = parse_stmt(&parser);
+
+    munit_assert_ptr_not_null(node);
+    munit_assert_false(parser.had_error);
+    munit_assert_int(node->kind, ==, NODE_EXPR_STMT);
+
+    ast_node_t *add = node->data.expr_stmt;
+    munit_assert_int(add->kind, ==, NODE_ADD);
+    munit_assert_int(add->data.binary.op, ==, TOKEN_PLUS);
+    munit_assert_int(add->data.binary.left->kind, ==, NODE_INT);
+    munit_assert_memory_equal(1, add->data.binary.left->data.token.start, "1");
+
+    ast_node_t *mul = add->data.binary.right;
+    munit_assert_int(mul->kind, ==, NODE_ADD);
+    munit_assert_int(mul->data.binary.op, ==, TOKEN_STAR);
+    munit_assert_memory_equal(1, mul->data.binary.left->data.token.start, "2");
+    munit_assert_memory_equal(1, mul->data.binary.right->data.token.start, "3");
+
+    ast_free(node);
+    return MUNIT_OK;
+}
+
+
+static MunitResult test_parse_div_left_assoc(const MunitParameter params[], void *data) {
+    (void)params;
+    (void)data;
+
+    // a / b * c  =>  (a / b) * c
+    lexer_t lexer = lexer_init("a / b * c;");
+    parser_t parser = parser_init(&lexer);
+    ast_node_t *node = parse_stmt(&parser);
+
+    munit_assert_ptr_not_null(node);
+    munit_assert_false(parser.had_error);
+
+    ast_node_t *mul = node->data.expr_stmt;
+    munit_assert_int(mul->data.binary.op, ==, TOKEN_STAR);
+    munit_assert_memory_equal(1, mul->data.binary.right->data.token.start, "c");
+
+    ast_node_t *div = mul->data.binary.left;
+    munit_assert_int(div->kind, ==, NODE_ADD);
+    munit_assert_int(div->data.binary.op, ==, TOKEN_SLASH);
+    munit_assert_memory_equal(1, div->data.binary.left->data.token.start, "a");
+    munit_assert_memory_equal(1, div->data.binary.right->data.token.start, "b");
+
+    ast_free(node);
+    return MUNIT_OK;
+}
+
+
+static MunitResult test_parse_mul_missing_operand(const MunitParameter params[], void *data) {
+    (void)params;
+    (void)data;
+
+    lexer_t lexer = lexer_init("2 * ;");
+    parser_t parser = parser_init(&lexer);
+    ast_node_t *node = parse_stmt(&parser);
+
+    munit_assert_ptr_null(node);
+    munit_assert_true(parser.had_error);
+
+    return MUNIT_OK;
+}
+
+
 // static MunitResult test_ast_new_binary(const MunitParameter params[], void *data) {
 //     (void)params;
 //     (void)data;
@@ -228,6 +300,9 @@ static MunitTest parser_tests[] = {
     {"/ast_new_literal_str",    test_ast_new_literal_str,  NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/ast_free",    test_ast_free,  NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/parse_stmt",    test_parse_stmt,  test_setup_parser, test_tear_down_parser, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/parse_mul_precedence",    test_parse_mul_precedence,  NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/parse_div_left_assoc",    test_parse_div_left_assoc,  NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/parse_mul_missing_operand",    test_parse_mul_missing_operand,  NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL}
 };
 

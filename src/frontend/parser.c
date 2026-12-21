@@ -5,6 +5,7 @@
 #include "../../include/lexer.h"
 
 static ast_node_t *parse_primary(parser_t *parser);
+static ast_node_t *parse_mul(parser_t *parser);
 static ast_node_t *parse_add(parser_t *parser);
 
 ast_node_t *ast_new_literal(ast_node_kind_t kind, token_t token) {
@@ -143,15 +144,41 @@ ast_node_t *parse_primary(parser_t *parser) {
 }
 
 
-ast_node_t *parse_add(parser_t *parser) {
+ast_node_t *parse_mul(parser_t *parser) {
     ast_node_t *left = parse_primary(parser);
+    if (left == NULL) {
+        return NULL;
+    }
+    while(parser->current.type == TOKEN_STAR || parser->current.type == TOKEN_SLASH) {
+        token_type_t op = parser->current.type;
+        parser_advance(parser);
+        ast_node_t *right = parse_primary(parser);
+        if (right == NULL) {
+            parser->had_error = true;
+            ast_free(left);
+            return NULL;
+        }
+        ast_node_t *binary = ast_new_binary(op, left, right);
+        if (binary == NULL) {
+            ast_free(left);
+            ast_free(right);
+            return NULL;
+        }
+        left = binary;
+    }
+    return left;
+}
+
+
+ast_node_t *parse_add(parser_t *parser) {
+    ast_node_t *left = parse_mul(parser);
     if (left == NULL) {
         return NULL;
     }
     while(parser->current.type == TOKEN_PLUS || parser->current.type == TOKEN_MINUS) {
         token_type_t op = parser->current.type;
         parser_advance(parser);
-        ast_node_t *right = parse_primary(parser);
+        ast_node_t *right = parse_mul(parser);
         if (right == NULL) {
             parser->had_error = true;
             ast_free(left);
