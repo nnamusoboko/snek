@@ -234,7 +234,7 @@ ast_node_t *parse_stmt(parser_t *parser) {
     parser_advance(parser); // consume ';'
     ast_node_t *node = calloc(1, sizeof(*node));
     if (node == NULL) {
-        free(expr);
+        ast_free(expr);
         return NULL;
     }
     node->kind = NODE_EXPR_STMT;
