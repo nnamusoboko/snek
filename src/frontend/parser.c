@@ -209,10 +209,16 @@ ast_node_t *parse_stmt(parser_t *parser) {
 
         if (parser->current.type != TOKEN_SEMICOLON) {
             parser->had_error = true;
+            ast_free(value);
             return NULL;
         }
         parser_advance(parser); // consume ';'
-        return ast_new_assign(NODE_VAR_DECL, name, value);
+        ast_node_t *decl = ast_new_assign(NODE_VAR_DECL, name, value);
+        if (decl == NULL) {
+            ast_free(value);
+            return NULL;
+        }
+        return decl;
     }
 
     ast_node_t *expr = parse_expr(parser);
