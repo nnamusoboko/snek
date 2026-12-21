@@ -152,7 +152,18 @@ ast_node_t *parse_add(parser_t *parser) {
         token_type_t op = parser->current.type;
         parser_advance(parser);
         ast_node_t *right = parse_primary(parser);
-        left = ast_new_binary(op, left, right);
+        if (right == NULL) {
+            parser->had_error = true;
+            ast_free(left);
+            return NULL;
+        }
+        ast_node_t *binary = ast_new_binary(op, left, right);
+        if (binary == NULL) {
+            ast_free(left);
+            ast_free(right);
+            return NULL;
+        }
+        left = binary;
     }
     return left;
 }
